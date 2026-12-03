@@ -72,6 +72,21 @@
     return scored.slice(0, maxItems);
   }
 
+  function getOptionCheatsheets(optText, q, maxItems = 2) {
+    const scored = [];
+    for (const sec of CHEATSHEET_SECTIONS) {
+      const score = countMatches(optText, sec.patterns);
+      if (score > 0) {
+        scored.push({ hash: sec.hash, label: sec.label, score });
+      }
+    }
+    scored.sort((a, b) => b.score - a.score);
+    if (scored.length === 0) {
+      return getQuestionCheatsheets(q, 1);
+    }
+    return scored.slice(0, maxItems);
+  }
+
   // Application State
   const state = {
     currentQuizId: 'catalog', // 'catalog' or quiz id ('quiz-390', 'stephane-1', etc.)
@@ -1153,11 +1168,25 @@
 
       const formattedOptionText = formatTextWithCode(opt.text);
 
+      let optCheatsheetHtml = '';
+      if (isChecked) {
+        const optCheatsheets = getOptionCheatsheets(opt.text, q, 2);
+        optCheatsheetHtml = `
+          <div class="opt-cheatsheets">
+            ${optCheatsheets.map(cs => `
+              <a class="opt-cheatsheet-chip" href="${CHEATSHEET_BASE_URL}${cs.hash}" target="_blank" rel="noopener noreferrer" title="Xem cheatsheet ${cs.label} cho đáp án ${opt.key}">
+                📖 ${cs.label} ↗
+              </a>
+            `).join('')}
+          </div>
+        `;
+      }
+
       return `
         <div class="option-item ${q.type === 'checkbox' ? 'checkbox' : ''} ${isSelected ? 'selected' : ''} ${statusClass}" data-key="${opt.key}">
           <div class="opt-indicator"></div>
           <div class="opt-letter">${opt.key}.</div>
-          <div class="opt-text">${formattedOptionText}</div>
+          <div class="opt-text">${formattedOptionText}${optCheatsheetHtml}</div>
         </div>
       `;
     }).join('');
@@ -1299,7 +1328,8 @@
 
     // Option items click
     card.querySelectorAll('.option-item').forEach(item => {
-      item.addEventListener('click', () => {
+      item.addEventListener('click', (e) => {
+        if (e.target.closest('.opt-cheatsheet-chip')) return;
         handleOptionSelect(q.id, item.dataset.key);
       });
     });
