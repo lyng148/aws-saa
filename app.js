@@ -76,6 +76,8 @@
     statusFilters: document.getElementById('status-filters'),
     questionGrid: document.getElementById('question-grid'),
     mobileSidebarToggle: document.getElementById('mobile-sidebar-toggle'),
+    mobileSidebarClose: document.getElementById('mobile-sidebar-close'),
+    sidebarBackdrop: document.getElementById('sidebar-backdrop'),
     sidebarCountBadge: document.getElementById('sidebar-count-badge'),
     
     // Main Content
@@ -164,17 +166,22 @@
     if (quizId === 'catalog') {
       // Show Catalog View
       if (state.timerInterval) clearInterval(state.timerInterval);
+      document.body.classList.remove('in-quiz-view');
       el.catalogViewContainer.style.display = 'flex';
       el.quizViewContainer.style.display = 'none';
 
+      // Close mobile sidebar if open
+      el.sidebar.classList.remove('mobile-open');
+      if (el.sidebarBackdrop) el.sidebarBackdrop.classList.remove('active');
+
       // Hide quiz-specific header items
       el.btnBackCatalog.style.display = 'none';
-      el.headerQuizSelector.style.display = 'none';
+      el.headerQuizSelector.classList.remove('visible');
       el.headerModes.style.display = 'none';
       el.headerTimerBox.style.display = 'none';
       el.submitBtn.style.display = 'none';
       el.headerSubbar.style.display = 'none';
-      el.mobileSidebarToggle.style.display = 'none';
+      el.mobileSidebarToggle.classList.remove('visible');
 
       // Update header titles
       el.headerCourseTitle.textContent = 'AWS Certified Solutions Architect – Associate (SAA-C03)';
@@ -203,18 +210,19 @@
       loadQuizState(quizId);
 
       // Show quiz view
+      document.body.classList.add('in-quiz-view');
       el.catalogViewContainer.style.display = 'none';
       el.quizViewContainer.style.display = 'flex';
 
       // Show quiz-specific header items
       el.btnBackCatalog.style.display = 'inline-flex';
-      el.headerQuizSelector.style.display = 'inline-block';
+      el.headerQuizSelector.classList.add('visible');
       el.headerQuizSelector.value = quizId;
       el.headerModes.style.display = 'flex';
       el.headerTimerBox.style.display = 'flex';
       el.submitBtn.style.display = 'inline-flex';
       el.headerSubbar.style.display = 'flex';
-      el.mobileSidebarToggle.style.display = 'flex';
+      el.mobileSidebarToggle.classList.add('visible');
 
       // Update header titles
       el.headerCourseTitle.textContent = quiz.title;
@@ -558,16 +566,30 @@
     });
 
     // Mobile sidebar toggle
+    const closeMobileSidebar = () => {
+      el.sidebar.classList.remove('mobile-open');
+      if (el.sidebarBackdrop) el.sidebarBackdrop.classList.remove('active');
+    };
+
     el.mobileSidebarToggle.addEventListener('click', () => {
-      el.sidebar.classList.toggle('mobile-open');
+      const isOpen = el.sidebar.classList.toggle('mobile-open');
+      if (el.sidebarBackdrop) el.sidebarBackdrop.classList.toggle('active', isOpen);
     });
+
+    if (el.mobileSidebarClose) {
+      el.mobileSidebarClose.addEventListener('click', closeMobileSidebar);
+    }
+
+    if (el.sidebarBackdrop) {
+      el.sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+    }
 
     // Close mobile sidebar on clicking outside
     document.addEventListener('click', (e) => {
       if (el.sidebar && el.sidebar.classList.contains('mobile-open') &&
           !el.sidebar.contains(e.target) &&
           !el.mobileSidebarToggle.contains(e.target)) {
-        el.sidebar.classList.remove('mobile-open');
+        closeMobileSidebar();
       }
     });
 
@@ -974,6 +996,7 @@
         jumpToQuestion(idx);
         if (window.innerWidth <= 768) {
           el.sidebar.classList.remove('mobile-open');
+          if (el.sidebarBackdrop) el.sidebarBackdrop.classList.remove('active');
         }
       });
 

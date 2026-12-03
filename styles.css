@@ -108,6 +108,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   min-height: 100vh;
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
 }
@@ -153,12 +154,14 @@ a:hover {
   display: flex;
   align-items: center;
   gap: 14px;
-  flex-shrink: 0;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .coursera-logo {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
   font-weight: 800;
   font-size: 22px;
   color: var(--cds-primary);
@@ -175,11 +178,13 @@ a:hover {
   width: 1px;
   height: 24px;
   background-color: var(--cds-border);
+  flex-shrink: 0;
 }
 
 .course-info {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 .course-title {
   font-size: 14px;
@@ -709,6 +714,7 @@ a:hover {
   color: var(--cds-text-primary);
   white-space: normal;
   word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .q-prompt p {
@@ -850,7 +856,9 @@ a:hover {
   line-height: 1.6;
   color: var(--cds-text-primary);
   flex: 1;
+  min-width: 0;
   word-break: break-word;
+  overflow-wrap: anywhere;
 }
 .opt-text pre {
   margin: 6px 0;
@@ -1298,7 +1306,7 @@ a:hover {
   animation: slideUp 0.25s ease;
 }
 
-/* Mobile Sidebar Toggle Button */
+/* Mobile Sidebar Toggle Button, Close Button & Backdrop */
 .mobile-sidebar-toggle {
   display: none;
   position: fixed;
@@ -1313,6 +1321,26 @@ a:hover {
   box-shadow: var(--cds-shadow-lg);
   align-items: center;
   justify-content: center;
+}
+
+.mobile-sidebar-close {
+  display: none;
+  width: 30px;
+  height: 30px;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(2px);
+  z-index: 2050;
+}
+.sidebar-backdrop.active {
+  display: block;
 }
 
 /* ==========================================================================
@@ -1334,66 +1362,6 @@ a:hover {
   .app-container {
     padding: 14px;
     gap: 16px;
-  }
-}
-
-@media (max-width: 768px) {
-  .header-top {
-    padding: 8px 14px;
-    height: auto;
-    flex-wrap: wrap;
-  }
-  .course-subtitle {
-    display: none;
-  }
-  .brand-divider {
-    display: none;
-  }
-  .header-modes {
-    order: 3;
-    width: 100%;
-    justify-content: center;
-    margin-top: 6px;
-  }
-  .header-subbar {
-    padding: 6px 14px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-  }
-  .subbar-right {
-    width: 100%;
-    justify-content: space-between;
-  }
-  .app-container {
-    flex-direction: column;
-    padding: 10px;
-  }
-  .sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    width: 85%;
-    max-width: 320px;
-    height: 100vh;
-    z-index: 2100;
-    transform: translateX(-105%);
-    transition: transform 0.3s ease;
-    border-radius: 0;
-  }
-  .sidebar.mobile-open {
-    transform: translateX(0);
-    box-shadow: 2px 0 16px rgba(0, 0, 0, 0.4);
-  }
-  .mobile-sidebar-toggle {
-    display: flex;
-  }
-  .question-card {
-    padding: 18px 16px;
-  }
-  .stats-grid {
-    grid-template-columns: 1fr;
   }
 }
 
@@ -1661,6 +1629,7 @@ a:hover {
 }
 
 .header-quiz-selector {
+  display: none;
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -1673,6 +1642,9 @@ a:hover {
   cursor: pointer;
   max-width: 260px;
 }
+.header-quiz-selector.visible {
+  display: inline-block;
+}
 .header-quiz-selector:focus {
   border-color: var(--cds-primary);
 }
@@ -1680,6 +1652,7 @@ a:hover {
 /* Explanation Dual Tabs (VN vs Official Stephane) */
 .exp-tabs-nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   border-bottom: 2px solid var(--cds-border-light);
   margin-bottom: 12px;
@@ -1720,6 +1693,7 @@ a:hover {
   font-size: 14.5px;
   line-height: 1.65;
   color: var(--cds-text-primary);
+  overflow-wrap: anywhere;
 }
 .exp-official-content p {
   margin-bottom: 10px;
@@ -1739,23 +1713,321 @@ a:hover {
   word-break: break-all;
 }
 
-/* Responsive adjust for Catalog */
+/* ==========================================================================
+   MOBILE & TABLET RESPONSIVE OVERRIDES
+   ========================================================================== */
 @media (max-width: 768px) {
+  /* Header */
+  .header-top {
+    padding: 8px 12px;
+    height: auto;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .brand-section {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .coursera-logo svg {
+    height: 20px;
+  }
+  .course-subtitle,
+  .brand-divider {
+    display: none;
+  }
+  .course-info {
+    flex: 1 1 140px;
+  }
+  .course-title {
+    font-size: 13px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  body.in-quiz-view .course-info {
+    display: none;
+  }
+  .btn-back-catalog {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+  .header-quiz-selector,
+  .header-quiz-selector.visible {
+    display: none;
+  }
+  .header-actions {
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
+  .timer-box {
+    padding: 4px 8px;
+    font-size: 12.5px;
+    gap: 4px;
+  }
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+  }
+  .header-actions .btn-primary {
+    padding: 6px 12px;
+    font-size: 12.5px;
+    gap: 5px;
+  }
+  .header-modes {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    margin-top: 2px;
+  }
+  .mode-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 5px 10px;
+    font-size: 12.5px;
+  }
+
+  /* Header Sub-bar */
+  .header-subbar {
+    padding: 6px 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .subbar-left {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    font-size: 12px;
+  }
+  .subbar-right {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* Catalog View */
   .catalog-container {
     padding: 16px 12px 40px;
     gap: 20px;
   }
   .catalog-hero {
-    padding: 24px 20px;
+    padding: 20px 16px;
+    gap: 12px;
   }
   .catalog-hero-title {
-    font-size: 22px;
+    font-size: 20px;
+  }
+  .catalog-hero-desc {
+    font-size: 13.5px;
+  }
+  .catalog-hero-stats {
+    gap: 10px 16px;
+    padding-top: 14px;
+  }
+  .hero-stat-item {
+    font-size: 12.5px;
+  }
+  .catalog-section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .catalog-section-title {
+    font-size: 17px;
+  }
+  .catalog-section-sub {
+    font-size: 12.5px;
   }
   .catalog-grid {
     grid-template-columns: 1fr;
+    gap: 14px;
   }
-  .header-quiz-selector {
+  .quiz-card {
+    padding: 18px 16px;
+    gap: 14px;
+  }
+  .quiz-card-title {
+    font-size: 16px;
+  }
+
+  /* Quiz App Layout & Sidebar Drawer */
+  .app-container {
+    flex-direction: column;
+    padding: 12px 10px 84px;
+    gap: 14px;
+  }
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 85%;
+    max-width: 320px;
+    height: 100vh;
+    height: 100dvh;
+    z-index: 2100;
+    transform: translateX(-105%);
+    transition: transform 0.3s ease;
+    border-radius: 0;
+  }
+  .sidebar.mobile-open {
+    transform: translateX(0);
+    box-shadow: 2px 0 16px rgba(0, 0, 0, 0.4);
+  }
+  .mobile-sidebar-toggle.visible {
+    display: flex;
+  }
+  .mobile-sidebar-close {
+    display: flex;
+  }
+
+  /* Question Card */
+  .question-card {
+    padding: 16px 14px;
+    gap: 14px;
+  }
+  .q-meta-header {
+    padding-bottom: 12px;
+    gap: 8px;
+  }
+  .q-tags {
+    gap: 6px;
+  }
+  .q-badge-num,
+  .q-badge-point,
+  .q-badge-topic {
+    font-size: 11.5px;
+    padding: 3px 8px;
+  }
+  .btn-flag {
+    font-size: 12px;
+    padding: 5px 10px;
+  }
+  .q-prompt {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .code-block {
+    font-size: 12px;
+    padding: 10px 12px;
+  }
+  .q-instruction {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+  }
+  .option-item {
+    padding: 12px;
+    gap: 10px;
+  }
+  .opt-text {
+    font-size: 14px;
+  }
+
+  /* Explanation & Feedback */
+  .feedback-banner {
+    padding: 14px;
+    gap: 10px;
+  }
+  .feedback-details {
+    font-size: 13.5px;
+    overflow-wrap: anywhere;
+  }
+  .exp-tabs-nav {
+    gap: 4px;
+  }
+  .exp-tab-btn {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+
+  /* Question Footer */
+  .q-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding-top: 14px;
+  }
+  .footer-nav-left,
+  .footer-nav-right {
+    width: 100%;
+    display: flex;
+    gap: 8px;
+  }
+  .footer-nav-left .btn-nav,
+  .footer-nav-right .btn-check-answer {
+    flex: 1;
+    justify-content: center;
+    padding: 9px 12px;
+    font-size: 13.5px;
+  }
+
+  /* Modals */
+  .modal-overlay {
+    padding: 10px;
+  }
+  .modal-content {
+    max-height: 92vh;
+    max-height: 92dvh;
+  }
+  .modal-header {
+    padding: 14px 16px;
+  }
+  .modal-title {
+    font-size: 16px;
+  }
+  .modal-body {
+    padding: 16px;
+    gap: 14px;
+  }
+  .modal-footer {
+    padding: 12px 16px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  #results-modal .modal-footer > div {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  #results-modal .modal-footer button {
+    flex: 1;
+    justify-content: center;
+  }
+  #settings-modal .modal-body > div > div {
+    gap: 12px;
+  }
+  #settings-modal .modal-body button,
+  #settings-modal .modal-body label {
+    flex-shrink: 0;
+  }
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Toast */
+  .toast-container {
+    left: 12px;
+    right: 12px;
+    bottom: 80px;
+  }
+  .toast {
+    font-size: 13px;
+    padding: 10px 14px;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  #breadcrumb,
+  .subbar-left > span:nth-child(2) {
     display: none;
+  }
+  .question-grid {
+    grid-template-columns: repeat(5, 1fr);
   }
 }
 

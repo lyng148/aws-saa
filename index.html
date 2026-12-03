@@ -38,7 +38,7 @@
         </button>
 
         <!-- Quick Quiz Switcher Dropdown (Inside Quiz) -->
-        <select id="header-quiz-selector" class="header-quiz-selector" style="display: none;" title="Chuyển nhanh sang đề thi khác"></select>
+        <select id="header-quiz-selector" class="header-quiz-selector" title="Chuyển nhanh sang đề thi khác"></select>
       </div>
 
       <!-- Header Center: Mode Switcher -->
@@ -191,7 +191,10 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
           Danh sách câu hỏi
         </span>
-        <span id="sidebar-count-badge" class="sidebar-count-badge">65 / 65</span>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span id="sidebar-count-badge" class="sidebar-count-badge">65 / 65</span>
+          <button id="mobile-sidebar-close" class="icon-btn mobile-sidebar-close" title="Đóng danh sách" aria-label="Đóng danh sách">&times;</button>
+        </div>
       </div>
 
       <!-- Search Input -->
@@ -241,8 +244,11 @@
 
   </main>
 
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
   <!-- Mobile Floating Sidebar Button (Inside Quiz) -->
-  <button id="mobile-sidebar-toggle" class="mobile-sidebar-toggle" title="Mở danh sách câu hỏi" style="display: none;">
+  <button id="mobile-sidebar-toggle" class="mobile-sidebar-toggle" title="Mở danh sách câu hỏi" aria-label="Mở danh sách câu hỏi">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
   </button>
 
