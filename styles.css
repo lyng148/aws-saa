@@ -982,6 +982,45 @@ a:hover {
   text-decoration: underline;
 }
 
+/* Cheatsheet Reference Links */
+.cheatsheet-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--cds-border);
+}
+.cheatsheet-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--cds-text-secondary);
+}
+.cheatsheet-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cheatsheet-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--cds-primary);
+  background-color: var(--cds-surface);
+  border: 1px solid var(--cds-primary);
+  padding: 4px 10px;
+  border-radius: 16px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+.cheatsheet-chip:hover {
+  background-color: var(--cds-primary);
+  color: #ffffff;
+  text-decoration: none;
+}
+
 /* ==========================================================================
    QUESTION ACTION FOOTER
    ========================================================================== */

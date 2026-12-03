@@ -10,6 +10,67 @@
   // Constants
   const PASSING_PERCENT = 72; // AWS SAA 720/1000 equivalent
   const ACTIVE_QUIZ_KEY = 'coursera_active_quiz_id';
+  const CHEATSHEET_BASE_URL = 'https://aws.trongle.tech/#/';
+
+  const CHEATSHEET_SECTIONS = [
+    { hash: 'iam', label: 'IAM', patterns: [/\bIAM\b/gi, /\bMFA\b/gi, /\bSTS\b/gi, /AssumeRole/gi, /\bAccess Key\b/gi, /\bIAM Role\b/gi, /\bIAM Policy\b/gi, /\bIAM User\b/gi, /\bIAM Group\b/gi] },
+    { hash: 'iamadvanced', label: 'IAM - Advanced', patterns: [/\bAWS Organizations\b/gi, /\bSCP\b/gi, /Service Control Polic/gi, /\bIdentity Center\b/gi, /\bSSO\b/gi, /\bCognito\b/gi, /\bSAML\b/gi, /\bOIDC\b/gi, /\bDirectory Service\b/gi, /\bActive Directory\b/gi, /\bResource Access Manager\b/gi, /\bAWS RAM\b/gi, /\bControl Tower\b/gi] },
+    { hash: 'ec2', label: 'EC2', patterns: [/\bEC2\b/gi, /\bAMI\b/gi, /\bPlacement Group\b/gi, /\bSpot Instance\b/gi, /\bReserved Instance\b/gi, /\bSavings Plan\b/gi, /\bDedicated Host\b/gi, /\bUser Data\b/gi, /\bInstance Metadata\b/gi, /\bIMDS\b/gi, /\bNitro\b/gi, /\bElastic IP\b/gi] },
+    { hash: 'ebs', label: 'EBS & EFS', patterns: [/\bEBS\b/gi, /\bEFS\b/gi, /\bInstance Store\b/gi, /\bFSx\b/gi, /\bgp2\b/gi, /\bgp3\b/gi, /\bio1\b/gi, /\bio2\b/gi, /\bst1\b/gi, /\bsc1\b/gi, /\bMulti-Attach\b/gi, /\bEBS Snapshot\b/gi] },
+    { hash: 'alb', label: 'ALB, ASG & Beanstalk', patterns: [/\bALB\b/gi, /\bNLB\b/gi, /\bGWLB\b/gi, /\bCLB\b/gi, /\bELB\b/gi, /Load Balancer/gi, /Auto Scaling/gi, /\bASG\b/gi, /Target Group/gi, /Sticky Session/gi, /Elastic Beanstalk/gi, /\bBeanstalk\b/gi] },
+    { hash: 'rdsauroraelasticcache', label: 'RDS, Aurora & ElastiCache', patterns: [/\bRDS\b/gi, /\bAurora\b/gi, /\bElastiCache\b/gi, /\bRedis\b/gi, /\bMemcached\b/gi, /Read Replica/gi, /Multi-AZ/gi, /RDS Proxy/gi] },
+    { hash: 'databases', label: 'Purpose-Built Databases', patterns: [/\bDynamoDB\b/gi, /\bDAX\b/gi, /\bRedshift\b/gi, /\bNeptune\b/gi, /\bDocumentDB\b/gi, /\bQLDB\b/gi, /\bTimestream\b/gi, /\bKeyspaces\b/gi, /\bMemoryDB\b/gi] },
+    { hash: 'route53', label: 'Route 53 & Hybrid DNS', patterns: [/\bRoute\s*53\b/gi, /\bDNS\b/gi, /Hosted Zone/gi, /Routing Policy/gi, /Failover Routing/gi, /Latency Routing/gi, /Geolocation/gi, /Weighted Routing/gi, /Alias Record/gi, /Route 53 Resolver/gi] },
+    { hash: 's3', label: 'Amazon S3', patterns: [/\bS3\b/gi, /\bGlacier\b/gi, /Bucket Policy/gi, /Presigned URL/gi, /Pre-signed URL/gi, /S3 Lifecycle/gi, /Intelligent-Tiering/gi, /Object Lock/gi, /S3 Replication/gi, /\bCRR\b/gi, /\bSRR\b/gi, /Transfer Acceleration/gi, /S3 Select/gi, /Access Point/gi] },
+    { hash: 'cloudfrontawsglobalaccel', label: 'CloudFront & Global Accelerator', patterns: [/\bCloudFront\b/gi, /Global Accelerator/gi, /\bOAC\b/gi, /\bOAI\b/gi, /Edge Location/gi, /Signed URL/gi, /Signed Cookie/gi, /Field-Level Encryption/gi] },
+    { hash: 'awsstorageextras', label: 'AWS Storage Extras', patterns: [/Storage Gateway/gi, /\bSnowball\b/gi, /\bSnowcone\b/gi, /\bSnowmobile\b/gi, /\bDataSync\b/gi, /Transfer Family/gi, /AWS Backup/gi, /\bBackup\b/gi] },
+    { hash: 'sqssnskinesisactivemq', label: 'SQS, SNS, Kinesis & MQ', patterns: [/\bSQS\b/gi, /\bSNS\b/gi, /\bKinesis\b/gi, /Amazon MQ/gi, /EventBridge/gi, /\bStep Functions\b/gi, /\bFIFO\b/gi, /Dead-Letter Queue/gi, /\bDLQ\b/gi, /Visibility Timeout/gi] },
+    { hash: 'ecsfargateecreks', label: 'ECS, Fargate, ECR & EKS', patterns: [/\bECS\b/gi, /\bFargate\b/gi, /\bECR\b/gi, /\bEKS\b/gi, /\bKubernetes\b/gi, /\bDocker\b/gi, /Container/gi] },
+    { hash: 'severlessoverview', label: 'Serverless Overview', patterns: [/\bLambda\b/gi, /API Gateway/gi, /\bServerless\b/gi, /\bAppSync\b/gi, /\bAmplify\b/gi, /Lambda@Edge/gi, /Provisioned Concurrency/gi] },
+    { hash: 'dataanalytics', label: 'Data & Analytics', patterns: [/\bAthena\b/gi, /\bEMR\b/gi, /\bGlue\b/gi, /\bQuickSight\b/gi, /\bOpenSearch\b/gi, /\bElasticsearch\b/gi, /Lake Formation/gi, /\bMSK\b/gi, /\bKafka\b/gi, /Data Firehose/gi, /Kinesis Data Analytics/gi] },
+    { hash: 'machinelearning', label: 'Machine Learning & AI', patterns: [/\bRekognition\b/gi, /\bComprehend\b/gi, /\bPolly\b/gi, /\bTranscribe\b/gi, /\bTranslate\b/gi, /\bLex\b/gi, /\bSageMaker\b/gi, /\bTextract\b/gi, /\bKendra\b/gi, /\bPersonalize\b/gi, /\bForecast\b/gi] },
+    { hash: 'awsmonitoringauditcloudw', label: 'Monitoring & Audit', patterns: [/\bCloudWatch\b/gi, /\bCloudTrail\b/gi, /AWS Config/gi, /\bX-Ray\b/gi, /\bEventBridge\b/gi, /VPC Flow Logs/gi, /Systems Manager/gi] },
+    { hash: 'awssecurityencryptionkms', label: 'Security & Encryption', patterns: [/\bKMS\b/gi, /Secrets Manager/gi, /Parameter Store/gi, /\bWAF\b/gi, /\bShield\b/gi, /\bGuardDuty\b/gi, /\bInspector\b/gi, /\bMacie\b/gi, /\bACM\b/gi, /Certificate Manager/gi, /Network Firewall/gi, /\bCloudHSM\b/gi, /Security Hub/gi, /AWS Artifact/gi] },
+    { hash: 'networkingvpc', label: 'Networking & Hybrid VPC', patterns: [/\bVPC\b/gi, /Subnet/gi, /NAT Gateway/gi, /Internet Gateway/gi, /VPC Peering/gi, /Transit Gateway/gi, /Direct Connect/gi, /Site-to-Site VPN/gi, /PrivateLink/gi, /VPC Endpoint/gi, /Security Group/gi, /Network ACL/gi, /\bNACL\b/gi, /Bastion/gi, /\bCIDR\b/gi, /IPv6/gi, /Egress-Only/gi] },
+    { hash: 'disasterrecoverymigratio', label: 'Disaster Recovery & Migrations', patterns: [/Disaster Recovery/gi, /\bRPO\b/gi, /\bRTO\b/gi, /Pilot Light/gi, /Warm Standby/gi, /Multi-Site/gi, /\bDMS\b/gi, /Database Migration Service/gi, /Application Migration/gi, /\bMGN\b/gi, /Elastic Disaster Recovery/gi, /\bDRS\b/gi, /Server Migration/gi] },
+    { hash: 'whitepaperandarchitectur', label: 'Well-Architected & Architecture', patterns: [/Well-Architected/gi, /Trusted Advisor/gi, /Fault Toleran/gi, /High Availability/gi, /Decoupl/gi, /Stateless/gi, /Least Privilege/gi] },
+    { hash: 'otherservices', label: 'Governance, Cost & Other', patterns: [/Cost Explorer/gi, /AWS Budgets/gi, /Compute Optimizer/gi, /Service Catalog/gi, /CloudFormation/gi, /\bSES\b/gi, /WorkSpaces/gi, /AppStream/gi, /\bIoT\b/gi, /Systems Manager/gi, /OpsWorks/gi, /\bBatch\b/gi, /Lightsail/gi] }
+  ];
+
+  function countMatches(text, patterns) {
+    if (!text) return 0;
+    let total = 0;
+    for (const pat of patterns) {
+      const m = text.match(pat);
+      if (m) total += m.length;
+    }
+    return total;
+  }
+
+  function getQuestionCheatsheets(q, maxItems = 3) {
+    const correctKeys = new Set(q.correct || []);
+    const correctText = (q.options || []).filter(o => correctKeys.has(o.key)).map(o => o.text).join(' ');
+    const allOptionsText = (q.options || []).map(o => o.text).join(' ');
+    const expText = [q.explanation_vn || '', q.explanation_official || '', q.explanation || ''].join(' ');
+    const promptText = q.question || '';
+
+    const scored = [];
+    for (const sec of CHEATSHEET_SECTIONS) {
+      const score =
+        countMatches(correctText, sec.patterns) * 3 +
+        countMatches(expText, sec.patterns) * 2 +
+        countMatches(promptText, sec.patterns) * 2 +
+        countMatches(allOptionsText, sec.patterns);
+      if (score > 0) {
+        scored.push({ hash: sec.hash, label: sec.label, score });
+      }
+    }
+    scored.sort((a, b) => b.score - a.score);
+    if (scored.length === 0) {
+      return [{ hash: 'whitepaperandarchitectur', label: 'Well-Architected & Architecture' }];
+    }
+    return scored.slice(0, maxItems);
+  }
 
   // Application State
   const state = {
@@ -1132,6 +1193,21 @@
         explanationBody = formatTextWithCode(q.explanation || q.explanation_vn || '');
       }
 
+      const cheatsheets = getQuestionCheatsheets(q);
+      const cheatsheetLinksHtml = `
+        <div class="cheatsheet-links-row">
+          <span class="cheatsheet-label">📖 Cheatsheet AWS:</span>
+          <div class="cheatsheet-chips">
+            ${cheatsheets.map(cs => `
+              <a class="cheatsheet-chip" href="${CHEATSHEET_BASE_URL}${cs.hash}" target="_blank" rel="noopener noreferrer" title="Mở sổ tay ${cs.label} trên aws.trongle.tech">
+                ${cs.label}
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+              </a>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
       if (isCorrect) {
         feedbackBanner = `
           <div class="feedback-banner correct">
@@ -1140,6 +1216,7 @@
               <span>Chính xác! Làm rất tốt.</span>
             </div>
             <div class="feedback-details">${explanationBody}</div>
+            ${cheatsheetLinksHtml}
           </div>
         `;
       } else {
@@ -1150,6 +1227,7 @@
               <span>Chưa chính xác. Đáp án đúng là: <strong>${q.correct.join(', ')}</strong></span>
             </div>
             <div class="feedback-details">${explanationBody}</div>
+            ${cheatsheetLinksHtml}
           </div>
         `;
       }
